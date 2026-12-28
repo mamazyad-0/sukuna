@@ -10,7 +10,8 @@
   },
   "scripts": {
     "start": "node sukuna.js",
-    "qr": "node sukuna.js qr"
+    "qr": "node sukuna.js qr",
+    "postinstall": "node scripts/patch-aua.mjs"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "7.0.0-rc14",
