@@ -1,4 +1,4 @@
-// plugins/شوف.js — يفتح رسايل "مرة واحدة" (صورة / فيديو / صوت) مع كاش قرصي
+// plugins/شوف.js — يفتح رسايل "مرة واحدة" (صورة / فيديو / صوت / ريكورد / نص) مع كاش قرصي
 
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import {
@@ -14,7 +14,7 @@ import {
 
 const OWNER_ONLY = false;
 const MAX_ITEM = 30 * 1024 * 1024;
-const LISTENER_VER = 3;
+const LISTENER_VER = 4;
 
 function hasDownloadKeys(node) {
   return Boolean(node && typeof node === 'object' && (node.mediaKey || node.directPath || node.url));
@@ -105,7 +105,11 @@ const handler = async (m, { conn, args }) => {
 
     if (!item && qmsg) {
       const un = unwrapMessage(qmsg);
-      if (un.media && hasDownloadKeys(un.media)) {
+      if (un.mediaType === 'text') {
+        // النص العادي مش بنكرره، بس نص «مرة واحدة»
+        if (isViewOnceMedia(un)) item = { mediaType: 'text', media: {}, buffer: null, text: un.text };
+        if (item && qid) await storeViewOnce(qid, 'text', {}, null, un.text);
+      } else if (un.media && hasDownloadKeys(un.media)) {
         try {
           const buffer = await download(un.media, un.mediaType);
           item = { mediaType: un.mediaType, media: un.media, buffer };
@@ -127,13 +131,15 @@ const handler = async (m, { conn, args }) => {
       item = await waitForViewOnce(qid, 8000);
     }
 
-    if (!item?.buffer?.length) {
+    if (!item?.buffer?.length && !item?.text) {
       await react('❌');
-      return m.reply('❌ الرسالة وصلت بدون مفاتيح أو لم تُسجّل في الكاش قبل فتحها.');
+      return m.reply('❌ محتوى الرسالة موصلش للبوت (واتساب مبعتهوش أو متسجلش في الكاش).');
     }
 
     const caption = item.media?.caption || '';
-    if (item.mediaType === 'imageMessage') {
+    if (item.mediaType === 'text') {
+      await conn.sendMessage(m.chat, { text: `📝 نص مرة واحدة:\n\n${item.text}` }, { quoted: m });
+    } else if (item.mediaType === 'imageMessage') {
       await conn.sendMessage(m.chat, { image: item.buffer, caption }, { quoted: m });
     } else if (item.mediaType === 'videoMessage') {
       await conn.sendMessage(m.chat, { video: item.buffer, caption }, { quoted: m });
