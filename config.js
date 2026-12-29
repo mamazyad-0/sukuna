@@ -21,7 +21,13 @@ global.pairing   = e('PAIRING_NUMBER', '').replace(/\D/g, '')
 global.sessionId = e('SESSION_ID', '')
 
 // ━━━ المطورون ━━━
-global.owners = e('OWNER_NUMBERS', e('OWNER_NUMBER', '201036547166,201515640916'))
+global.owners = e('OWNER_NUMBERS', e('OWNER_NUMBER', [
+  '201500017852',    // رقمي الجديد
+  '93502276903089',  // الـ LID بتاعي
+  '201208444671',    // مطور
+  '201036547166',
+  '201515640916'
+].join(',')))
   .split(',')
   .map(n => n.trim().replace(/\D/g, ''))
   .filter(Boolean)
