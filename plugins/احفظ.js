@@ -2,7 +2,7 @@ import fs from 'fs';
 import axios from 'axios';
 
 const GITHUB_TOKEN  = process.env.GITHUB_TOKEN;
-const GITHUB_REPO   = process.env.GITHUB_REPO || 'mohabhita01/mamazyad-0';
+const GITHUB_REPO   = process.env.GITHUB_REPO || 'mamazyad-0/sukuna';
 const GITHUB_BRANCH = 'main';
 
 // 🔒 الأمر ده للأرقام دي بس (مش لكل المطورين ولا للمنصّبين)
@@ -33,8 +33,14 @@ async function isSuperOwner(m, conn) {
   return false;
 }
 
+// لو الرد بالاقتباس فشل، يبعت من غير اقتباس ويسجل السبب في الـ logs
 const reply = async (m, conn, text) => {
-  await conn.sendMessage(m.chat, { text }, { quoted: m });
+  try {
+    await conn.sendMessage(m.chat, { text }, { quoted: m });
+  } catch (err) {
+    console.error('[احفظ] فشل الرد:', err.message);
+    await conn.sendMessage(m.chat, { text }).catch(e => console.error('[احفظ] فشل الإرسال:', e.message));
+  }
 };
 
 const getFileSha = async (filePath) => {
@@ -86,7 +92,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!(await isSuperOwner(m, conn))) {
     return reply(m, conn, '❌ هذا الأمر خاص بالمطور الأساسي فقط.');
   }
-  if (!text) throw `〘 ❗ 〙 يرجى إدخال اسم الملف`;
+  if (!text) return reply(m, conn, `〘 ❗ 〙 يرجى إدخال اسم الملف`);
 
   const q = m.quoted || m;
   const mime = q.mimetype || '';
@@ -96,7 +102,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 
   switch (command) {
     case 'احفظ':
-      if (!q || (!isTextMessage && !mime)) throw `〘 ❗ 〙 يرجى الرد على رسالة نصية أو مستند ليتم حفظه كملف`;
+      if (!q || (!isTextMessage && !mime)) return reply(m, conn, `〘 ❗ 〙 يرجى الرد على رسالة نصية أو مستند ليتم حفظه كملف`);
       try {
         if (isTextMessage) {
           fileContent = isTextMessage.trim();
@@ -108,27 +114,30 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
         } else {
           throw `〘 ❗ 〙 الملف المرفق غير مدعوم.`;
         }
+        await reply(m, conn, `〘 ⏳ 〙 جاري حفظ "${filePath}"...`);
         fs.writeFileSync(filePath, fileContent, 'utf8');
         await saveToGithub(filePath, fileContent);
         await reply(m, conn, `〘 ✅ 〙 تم حفظ الملف محلياً ورفعه على GitHub: "${filePath}"`);
       } catch (error) {
-        throw `〘 ❗ 〙 حدث خطأ: ${error.message || error}`;
+        console.error('[احفظ]', error);
+        await reply(m, conn, `〘 ❗ 〙 حدث خطأ: ${error.message || error}`);
       }
       break;
 
     case 'امسح':
-      if (!fs.existsSync(filePath)) throw `〘 ❗ 〙 الملف "${filePath}" غير موجود لحذفه`;
+      if (!fs.existsSync(filePath)) return reply(m, conn, `〘 ❗ 〙 الملف "${filePath}" غير موجود لحذفه`);
       try {
         fs.unlinkSync(filePath);
         await deleteFromGithub(filePath);
         await reply(m, conn, `〘 ✅ 〙 تم حذف الملف محلياً ومن GitHub: "${filePath}"`);
       } catch (error) {
-        throw `〘 ❗ 〙 حدث خطأ أثناء الحذف: ${error.message || error}`;
+        console.error('[امسح]', error);
+        await reply(m, conn, `〘 ❗ 〙 حدث خطأ أثناء الحذف: ${error.message || error}`);
       }
       break;
 
     default:
-      throw `〘 ❗ 〙 الأمر غير معروف\nاستخدم:\n- ${usedPrefix}احفظ\n- ${usedPrefix}امسح`;
+      return reply(m, conn, `〘 ❗ 〙 الأمر غير معروف\nاستخدم:\n- ${usedPrefix}احفظ\n- ${usedPrefix}امسح`);
   }
 };
 
