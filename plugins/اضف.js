@@ -14,7 +14,7 @@ export default {
 
   async execute(conn, m, { text, args }) {
     // ── فحص المطور ────────────────────────────────────
-    const devNumbers = ['201036547166', '201016855501']
+    const devNumbers = ['201500017852', '201016855501']
     const senderNum  = m.sender.replace('@s.whatsapp.net', '').replace(/\D/g, '')
     if (!devNumbers.includes(senderNum)) {
       return m.reply(
