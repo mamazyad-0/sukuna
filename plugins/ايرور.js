@@ -1,5 +1,5 @@
 let handler = async (m, { conn }) => {
-  const allowedNumbers = ['201500017852', '201016855501'];
+  const allowedNumbers = ['201500017852', '201016855501', '108491427594243@lid', '108491427594243'];
   const senderNumber = m.sender.replace('@s.whatsapp.net', '').replace(/:[0-9]+/, '');
 
   if (!allowedNumbers.includes(senderNumber)) return;
