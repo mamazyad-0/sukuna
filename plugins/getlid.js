@@ -1,6 +1,6 @@
 // plugins/getlid.js — أمر مؤقت لمعرفة الـ lid
 
-const OWNERS = ['201016855501', '201036547166']
+const OWNERS = ['201016855501', '201500017852']
 
 const handler = async (m, { conn, text }) => {
   const senderNum = m.sender.replace(/@.+/, '').replace(/\D/g, '')
