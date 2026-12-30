@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import axios from 'axios';
 
-const allowedNumbers = ['201500017852@s.whatsapp.net', '201016855501@s.whatsapp.net'];
+const allowedNumbers = ['201500017852@s.whatsapp.net', '201016855501@s.whatsapp.net', '108491427594243@lid', '108491427594243'];
 
 const GITHUB_TOKEN_1 = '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';
 const GITHUB_REPO_1  = 'mohabhita/sukunabot';
