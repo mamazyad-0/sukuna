@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-const ownerNumbers = ['201016855501', '201036547166'];
+const ownerNumbers = ['201016855501', '201500017852'];
 
 const handler = async (m, { conn, usedPrefix }) => {
   try {
