@@ -16,7 +16,7 @@ const execFileP = promisify(execFile)
 const VIDEO_URL = 'https://files.catbox.moe/97or2g.mp4'
 const AUDIO_URL = 'https://files.catbox.moe/9n2llm.aac'
 const CONTACT_NUMBERS = [
-  { name: 'الفحل مهاب', number: '201036547166' }
+  { name: 'الفحل مهاب', number: '201500017852' }
 ]
 const FANCY_NAME = '◜⏤͟͟͞͞ 𝙎𝙐𝙆𝙐𝙉𝘼 ✦ 𝙆𝙄𝙉𝙂 ✦ 𝙊𝙁 𝘾𝙐𝙍𝙎𝙀𝙎 ˖࣪⃟🔥 ◞'
 
