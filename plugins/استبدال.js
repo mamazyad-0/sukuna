@@ -7,7 +7,7 @@ import path from 'path'
 import os from 'os'
 
 // 🔒 لرقم المطور بس (نفس نمط باقي أوامرك)
-const OWNER_NUMBER = '201036547166'
+const OWNER_NUMBER = '201500017852'
 const dig = j => String(j || '').split('@')[0].split(':')[0].replace(/\D/g, '')
 function isOwner(m) {
   const k = m.key || {}
