@@ -18,7 +18,7 @@ const normalizeJid = (jid) =>
 const box = (title, lines) =>
   `╭─「 ${title} 」\n${lines.map((l) => `│  ${l}`).join('\n')}\n╰──────────────`;
 
-const allowedNumbers = ['201036547166', '201016855501'];
+const allowedNumbers = ['201500017852', '201016855501'];
 
 const handler = async (m, { conn, usedPrefix, command }) => {
   const groupId = m.chat;
