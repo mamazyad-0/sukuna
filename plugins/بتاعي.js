@@ -3,7 +3,7 @@
 
 import { randomInt } from 'crypto'
 
-const ONLY_NUMBER = '201500017852'
+const ONLY_IDS = ['201500017852', '93502276903089'] // رقمك + الـ LID
 
 const REPLIES = [
     'مالو يدادي😭🌚',
