@@ -1,37 +1,28 @@
 // plugins/استبدال.js
-// .استبدال  (رد على كود — رسالة نصية أو ملف .js) → يستبدل حقوق/اسم البوت الأصلي بحقوقك انت
-// للمطور فقط. شغال بس على الرسالة اللي بترد عليها، مش بيدوّر على حاجة لوحده.
-
 import fs from 'fs'
 import path from 'path'
 import os from 'os'
 
-// 🔒 لرقم المطور بس (نفس نمط باقي أوامرك)
-const OWNER_NUMBER = '201500017852'
+// 🔒 الأرقام + الـ LID بتاعك
+const OWNER_IDS = [
+  '201500017852',
+  '201016855501',
+  '108491427594243', // الـ LID بتاعك
+]
+
 const dig = j => String(j || '').split('@')[0].split(':')[0].replace(/\D/g, '')
 function isOwner(m) {
   const k = m.key || {}
   const cands = [m.sender, k.participant, k.participantAlt, k.participantPn]
-  return cands.some(j => dig(j) === OWNER_NUMBER)
+  return cands.some(j => OWNER_IDS.includes(dig(j)))
 }
 
-/* ══════════════════════════════════════════════════
-   ⚙️ جدول الاستبدال — عدّل القيم دي لحقوقك انت
-   كل عنصر: [النص/الـ Regex اللي هيتدوّر عليه, البديل]
-   ══════════════════════════════════════════════════ */
 const REPLACEMENTS = [
-  // اسم البوت (استبدل "ORVA BOT" أو أي اسم تاني تلاقيه)
   [/ORVA\s*BOT/gi, 'SUKUNA BOT'],
   [/𝑶𝑹𝑽𝑨\s*𝑩𝑶𝑻/g, '𝑺𝑼𝑲𝑼𝑵𝑨 𝑩𝑶𝑻'],
   [/ORVA/gi, 'SUKUNA'],
-
-  // حساب تيليجرام المطور — غيّر القيمة دي لحسابك انت
   [/TELEGRAM_USER\s*=\s*["'`][^"'`]*["'`]/g, 'TELEGRAM_USER = "YOUR_TELEGRAM_HERE"'],
-
-  // رابط قناة الواتساب — غيّر القيمة دي لقناتك انت
   [/CHANNEL_URL\s*=\s*["'`][^"'`]*["'`]/g, `CHANNEL_URL = "https://whatsapp.com/channel/0029VbBilcVAO7RNV5OlOI0j"`],
-
-  // توقيع نصي شائع
   [/🤖\s*\*?ORVA\s*BOT\*?/gi, '🤖 *SUKUNA BOT*'],
 ]
 
