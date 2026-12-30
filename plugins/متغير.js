@@ -11,7 +11,7 @@
  * ⚠️ لمطور واحد بس (OWNER_NUMBER). الرسالة اللي فيها القيمة بتتمسح تلقائيًا لو أمكن.
  * ⚜️ SUKUNA BOT • MOHAB ⚜️
  */
-const OWNER_NUMBER = '201036547166'
+const OWNER_NUMBER = '201500017852'
 const BLOCKED = new Set(['NODE_OPTIONS', 'LD_PRELOAD', 'LD_LIBRARY_PATH', 'PATH', 'NODE_PATH'])
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
 
