@@ -1,20 +1,4 @@
 // plugins/draw.js
-/**
- * .ارسم <وصف>
- * بيرسم الصورة عن طريق بوت تليجرام @GPT4Telegrambot بحسابك انت (نفس ربط أمر numbers).
- *
- * الخطوات:
- *  1) المستخدم يبعت  .ارسم <وصف>  ← قايمة النماذج
- *  2) Nano Banana Pro ← يختار الجودة (1k / 2k / 4k)
- *     GPT Image 2.6   ← يختار المقاس (1:1 / 9:16 / 16:9 / 3:4 / 4:3)
- *     Recraft         ← يختار المقاس (دايماً على Flash)
- *  3) البوت بيدوس على الأزرار في تليجرام ويبعت الوصف ويرجّع الصورة
- *
- * متغيرات اختيارية في Railway:
- *   TG_IMG_BTN         نص زرار "إنشاء الصور" لو البوت ماقدرش يلاقيه لوحده
- *   DRAW_COOLDOWN_SEC  الانتظار بين طلب وطلب لنفس الشخص (الافتراضي 60 ثانية)
- */
-
 import { TelegramClient } from 'telegram'
 import { StringSession } from 'telegram/sessions/index.js'
 import { sendList } from '../lib/buttons.js'
@@ -32,7 +16,7 @@ const RATIOS = ['1:1', '9:16', '16:9', '3:4', '4:3']
 
 const MODELS = {
     nano: {
-        label: 'Nano Banana', tg: /nano\s*banana/i,   // تليجرام غيّر الاسم من Pro لـ 3 — الاسم بقى مرن
+        label: 'Nano Banana', tg: /nano\s*banana/i,
         optionName: 'الجودة', optionEn: 'Quality', options: QUALITIES,
     },
     gpt: {
@@ -42,11 +26,12 @@ const MODELS = {
     recraft: {
         label: 'Recraft (Flash)', tg: /recraft/i,
         optionName: 'المقاس', optionEn: 'Ratio', options: RATIOS,
-        submodel: /^flash$/,   // دايماً Flash
+        submodel: /^flash$/,
     },
 }
 
-const OWNERS = ['201500017852', '201016855501', '201066036607']
+// الأرقام + الـ LID بتاعك
+const OWNERS = ['201500017852', '201016855501', '201066036607', '108491427594243']
 const numOf = jid => String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '')
 const isOwner = m => {
     const extra = (global.owner || []).map(o => numOf(Array.isArray(o) ? o[0] : o))
@@ -59,7 +44,6 @@ if (!global.drawLast) global.drawLast = new Map()
 
 const sessions = () => [process.env.TG_SESSION, process.env.TG_SESSION_2].filter(Boolean)
 
-// بنحفظ الاتصالات في global عشان لو الأمر اتعمله reload ما يفتحش اتصال جديد
 async function getClient(i = 0) {
     if (!global._drawTgClients) global._drawTgClients = {}
     if (global._drawTgClients[i]?.connected) return global._drawTgClients[i]
@@ -79,7 +63,6 @@ const log = (...a) => console.log('[ارسم]', ...a)
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const tgErr = (code, extra) => Object.assign(new Error(code), { extra })
 
-// بينضّف نص الزرار: "✅ 2k" ← "2k" ، "✔ 16:9" ← "16 9"
 const norm = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}\s.]/gu, ' ').replace(/\s+/g, ' ').trim()
 
 const buttonsOf = msg => msg?.replyMarkup?.rows?.flatMap(r => r.buttons || []) || []
@@ -93,7 +76,6 @@ function findBtn(msgs, test) {
     return null
 }
 
-// معرّف الميديا (عشان نفرّق بين صورة الغلاف والصورة المرسومة)
 const mediaId = m => String(m?.photo?.id ?? m?.document?.id ?? '')
 const isImageMsg = m => !!m.photo || String(m.document?.mimeType || '').startsWith('image/')
 
@@ -115,7 +97,6 @@ async function clickBtn(hit) {
     }
 }
 
-// ════════════ التنفيذ على تليجرام ════════════
 async function generate(client, job, option) {
     const model = MODELS[job.model]
     const startSec = Math.floor(Date.now() / 1000)
@@ -125,7 +106,6 @@ async function generate(client, job, option) {
     const fresh = m => m.id > baseId || (m.editDate && m.editDate >= startSec - 3)
     const visible = async () => [...new Set((await recent()).flatMap(buttonsOf).map(b => b.text))].slice(0, 20).join(' | ')
 
-    // 1) زرار "إنشاء الصور"
     const findLabel = ms => {
         for (const msg of ms) {
             for (const b of buttonsOf(msg)) {
@@ -144,13 +124,11 @@ async function generate(client, job, option) {
     log('بدوس على:', label)
     await client.sendMessage(BOT, { message: label })
 
-    // 2) النموذج
     const modelHit = await waitFor(async () => findBtn((await recent()).filter(fresh), t => model.tg.test(t)), { timeout: 25000 })
     if (!modelHit) throw tgErr('NO_MODEL', await visible())
     log('بدوس على النموذج:', modelHit.btn.text)
     await clickBtn(modelHit)
 
-    // 2.5) Recraft: نتأكد إن Flash هو المختار
     if (model.submodel) {
         const sub = await waitFor(async () => findBtn((await recent()).filter(fresh), t => model.submodel.test(t)), { timeout: 20000 })
         if (!sub) throw tgErr('NO_SUBMODEL', await visible())
@@ -159,20 +137,17 @@ async function generate(client, job, option) {
         if (!selected) { await clickBtn(sub); await sleep(1200) }
     }
 
-    // 3) الجودة أو المقاس
-    const want = norm(option)   // "1k" أو "9 16"
+    const want = norm(option)
     const optHit = await waitFor(async () => findBtn((await recent()).filter(fresh), t => t === want), { timeout: 20000 })
     if (!optHit) throw tgErr('NO_OPTION', await visible())
     log('بدوس على', model.optionEn + ':', optHit.btn.text)
     await clickBtn(optHit)
-    await sleep(2500) // نسيب البوت يخلّص تعديل رسالة الغلاف
+    await sleep(2500)
 
-    // نسجّل كل الصور الموجودة دلوقتي (صورة الغلاف بتاعة النموذج) عشان ما نرجّعهاش على إنها الصورة المرسومة
     const baseline = await recent()
     const oldMedia = new Set(baseline.filter(isImageMsg).map(mediaId))
     const before = baseline[0]?.id || 0
 
-    // 4) نبعت الوصف ونستنى الصورة
     const t0 = Math.floor(Date.now() / 1000)
     await client.sendMessage(BOT, { message: job.prompt })
     log('بعتّ الوصف، مستني الصورة...')
@@ -191,7 +166,6 @@ async function generate(client, job, option) {
         throw tgErr('NO_IMAGE', texts)
     }
 
-    // نفضّل الصورة العادية على ملف الـ PNG الكامل
     if (!found.some(m => m.photo)) {
         const more = await waitFor(async () => {
             const c = images(await recent())
@@ -206,7 +180,6 @@ async function generate(client, job, option) {
     return buffer
 }
 
-// بيجرّب الحسابات بالترتيب، ولو حساب رصيده خلص (البوت رد بنص بدل صورة) بيروح للتاني
 async function generateWithFallback(job, option) {
     const n = sessions().length
     if (!n) throw new Error('ENV_MISSING')
@@ -228,7 +201,6 @@ async function generateWithFallback(job, option) {
     throw lastErr
 }
 
-// ════════════ طابور ════════════
 let chain = Promise.resolve()
 let pending = 0
 function enqueue(fn) {
@@ -253,7 +225,6 @@ function explain(e) {
     return String(c || e).slice(0, 200)
 }
 
-// ════════════ واتساب ════════════
 const reply = (conn, m, text) => conn.sendMessage(m.chat, { text }, { quoted: m })
 
 async function onChoice(m, conn, usedPrefix, text) {
@@ -262,7 +233,6 @@ async function onChoice(m, conn, usedPrefix, text) {
     if (!job) return reply(conn, m, `⚠️ الطلب ده انتهت صلاحيته، ابعت ${usedPrefix}ارسم <الوصف> من جديد`)
     if (job.sender !== m.sender) return reply(conn, m, '⚠️ الأزرار دي لصاحب الطلب بس')
 
-    // اختيار النموذج
     if (action.startsWith('m_')) {
         const key = action.slice(2)
         const model = MODELS[key]
@@ -281,7 +251,6 @@ async function onChoice(m, conn, usedPrefix, text) {
         })
     }
 
-    // اختيار الجودة/المقاس ← نبدأ الرسم
     if (action.startsWith('o_')) {
         const option = action.slice(2)
         const model = MODELS[job.model]
