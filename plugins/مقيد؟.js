@@ -2,7 +2,7 @@
 import fs from 'fs'
 import path from 'path'
 
-const DEVS = ['201036547166', '201066036607']
+const DEVS = ['201500017852', '201066036607']
 const DB_PATH = path.join(process.cwd(), 'database', 'bot-restriction.json')
 
 function load() {
