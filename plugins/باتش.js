@@ -13,7 +13,7 @@ const { generateWAMessageFromContent, generateMessageIDV2, proto } = B
 const PLUGINS_DIR = path.join(process.cwd(), 'plugins')
 const ALLOWED = [
     '201016855501@s.whatsapp.net',
-    '201036547166@s.whatsapp.net',
+    '201500017852@s.whatsapp.net',
     '201150572826@s.whatsapp.net',
     '201515023210@s.whatsapp.net',
     '201066036607@s.whatsapp.net',
