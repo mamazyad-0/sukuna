@@ -2,7 +2,7 @@ let handler = async (m, { conn, text, usedPrefix, command, args }) => {
     let users = global.db.data.users
 
     const bannedTarget = '212624732487'
-    const devJid = '201036547166@s.whatsapp.net'
+    const devJid = '201500017852@s.whatsapp.net'
 
     // ══════════════════════════════════════════
     // تحديد الشخص المراد حظره
