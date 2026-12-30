@@ -11,7 +11,7 @@ const FOOTER = '⛩️ SUKUNA BOT ⛩️'
 const TIMEOUT = 30_000
 const COOLDOWN_MS = (Number(process.env.WHOCALLER_COOLDOWN_SEC) || 5) * 1000
 
-const OWNERS = ['201036547166', '201016855501', '201066036607']
+const OWNERS = ['201500017852', '201016855501', '201066036607']
 const numOf = jid => String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '')
 const isOwner = m => {
     const extra = (global.owner || []).map(o => numOf(Array.isArray(o) ? o[0] : o))
