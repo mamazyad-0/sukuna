@@ -1,7 +1,7 @@
 // plugins/بتاعي.js
 import { randomInt } from 'crypto'
 
-const ONLY_IDS = ['201500017852', '93502276903089']
+const TARGET = '201128253481'
 
 const REPLIES = [
     'مالو يدادي😭🌚',
@@ -55,10 +55,9 @@ let handler = m => m
 
 handler.before = async function (m) {
     try {
-        if (m.key?.fromMe || !m.text) return false
-        const sender = String(m.sender || '').split('@')[0].split(':')[0]
-        if (!ONLY_IDS.includes(sender)) return false
-        if (m.text.trim() !== 'بتاعي') return false
+        if (m.key?.fromMe) return false
+        const mentions = (m.mentionedJid || []).map(j => String(j).split('@')[0].split(':')[0])
+        if (!mentions.includes(TARGET)) return false
 
         const caption = rand(REPLIES)
         try {
