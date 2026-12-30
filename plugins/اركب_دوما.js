@@ -1,6 +1,6 @@
 // plugins/mount-people.js
 
-const OWNERS = ['201016855501', '201036547166']
+const OWNERS = ['201016855501', '201500017852']
 
 // قاموس الأشخاص — الاسم في الأمر : رقمه
 const TARGETS = {
