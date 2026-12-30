@@ -10,7 +10,7 @@ const OWNER_NUMBERS = [
   '201500017852',
   '93502276903089', // LID
   '201208444671'
-];
+, '108491427594243@lid', '108491427594243'];
 const dig = j => String(j || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 const isAllowed = j => OWNER_NUMBERS.includes(dig(j));
 
