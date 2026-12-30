@@ -6,7 +6,7 @@
 import * as pkg from '@whiskeysockets/baileys';
 const { jidNormalizedUser } = pkg;
 
-const OWNERS = ['201036547166', '201016855501', '201066036607'];
+const OWNERS = ['201500017852', '201016855501', '201066036607'];
 const digitsOf = (jid = '') => String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 
 function collectSenderCandidates(m, conn) {
