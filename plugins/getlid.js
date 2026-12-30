@@ -1,31 +1,36 @@
 // plugins/getlid.js — أمر مؤقت لمعرفة الـ lid
 
-const OWNERS = ['201016855501', '201500017852']
+const OWNERS = [
+  '201016855501',
+  '201500017852',
+  '108491427594243', // الـ LID بتاعك
+]
+
+function isOwner(m) {
+  const raw = String(m.sender || m.key?.participant || '').split(':')[0]
+  const num = raw.split('@')[0].replace(/\D/g, '')
+  return OWNERS.some(o => num === o.replace(/\D/g, ''))
+}
 
 const handler = async (m, { conn, text }) => {
-  const senderNum = m.sender.replace(/@.+/, '').replace(/\D/g, '')
-  const isOwner = OWNERS.some(o => senderNum.slice(-9) === o.slice(-9))
-  if (!isOwner) return
+  if (!isOwner(m)) return
 
   if (!m.isGroup) return m.reply('استخدم في جروب!')
 
   const metadata = await conn.groupMetadata(m.chat)
-  
-  // لو في رقم في النص ابحث عنه
+
   if (text) {
-    const searchNum = text.replace(/\D/g, '').slice(-9)
+    const search = text.replace(/\D/g, '').slice(-9)
     const found = metadata.participants.filter(p => {
-      const num = p.id.replace(/@.+/, '').slice(-9)
-      return num === searchNum
+      const num = p.id.replace(/@.+/, '').replace(/\D/g, '').slice(-9)
+      return num === search
     })
     if (found.length) {
       return m.reply(`✅ الـ JID:\n${found.map(p => p.id).join('\n')}`)
     }
-    // لو مش لاقيه بالرقم، ممكن يكون lid
     return m.reply(`❌ مش لاقيه\n\nعدد المشاركين: ${metadata.participants.length}\nأول 5 منهم:\n${metadata.participants.slice(0,5).map(p=>p.id).join('\n')}`)
   }
 
-  // لو مفيش نص، اطبع كل المشاركين
   const list = metadata.participants.map(p => p.id).join('\n')
   await conn.sendMessage(m.chat, { text: `المشاركين:\n${list}` }, { quoted: m })
 }
