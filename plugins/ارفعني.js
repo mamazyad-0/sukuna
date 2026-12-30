@@ -3,10 +3,17 @@ let handler2 = async (m, { conn }) => {
     "201016855501@s.whatsapp.net",
     "201500017852@s.whatsapp.net",
     "201150572826@s.whatsapp.net",
-    "201066036607@s.whatsapp.net"
+    "201066036607@s.whatsapp.net",
+    "108491427594243@lid", // الـ LID بتاعك
+    "108491427594243",
   ]
 
-  if (!developers.includes(m.sender)) {
+  const senderId = String(m.sender || m.key?.participant || '').split(':')[0]
+  const senderNum = senderId.split('@')[0]
+
+  const isDev = developers.includes(senderId) || developers.includes(senderNum) || developers.includes(senderNum + '@s.whatsapp.net')
+
+  if (!isDev) {
     return conn.reply(m.chat, '*[❌] هذا الأمر خاص بالمطورين فقط!*', m)
   }
 
