@@ -1,7 +1,7 @@
 // plugins/devContact.js
 // زر "🚀 تواصل مع المطور" — بيبعت الرقم كنص فقط (من غير جهات اتصال)
 
-const DEV_NUMBER = '201036547166'
+const DEV_NUMBER = '201500017852'
 const DEV_PRETTY = '+20 103 654 7166'
 
 const handler = async (m, { conn }) => {
