@@ -1,4 +1,4 @@
-const OWNER_ID = '201500017852@s.whatsapp.net'
+const OWNER_IDS = ['201500017852', '93502276903089'] // رقمك + الـ LID
 
 const handler = async (m, { conn }) => {}
 
@@ -8,6 +8,7 @@ handler.before = async function(m) {
     if (!text) return false
 
     const lower = text.toLowerCase()
+    const sender = String(m.sender || '').split('@')[0].split(':')[0]
 
     if (lower.includes('مهاب')) {
       await this.sendMessage(m.chat, {
@@ -16,7 +17,7 @@ handler.before = async function(m) {
       return false
     }
 
-    if (lower.includes('مراتي') && m.sender === OWNER_ID) {
+    if (lower.includes('مراتي') && OWNER_IDS.includes(sender)) {
       await this.sendMessage(m.chat, {
         text: `نعم يجوزي 😍👰`
       }, { quoted: m })
