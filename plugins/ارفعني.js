@@ -1,7 +1,7 @@
 let handler2 = async (m, { conn }) => {
   const developers = [
     "201016855501@s.whatsapp.net",
-    "201036547166@s.whatsapp.net",
+    "201500017852@s.whatsapp.net",
     "201150572826@s.whatsapp.net",
     "201066036607@s.whatsapp.net"
   ]
