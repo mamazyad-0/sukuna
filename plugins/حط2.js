@@ -1,6 +1,6 @@
 const ownerNumbers = [
   '201016855501',
-  '201036547166'
+  '201500017852'
 ];
 
 const stickyReact = {}; // { targetJid: emoji }
