@@ -12,7 +12,7 @@ const LOG_FILE = path.join(DATA_DIR, 'join-attempts.json')
 const MAX_RETRIES = 3          // لأخطاء الشبكة المؤقتة فقط، وبصمت
 const BASE_DELAY_MS = 2000
 
-const OWNERS = ['201036547166', '201016855501', '201066036607']
+const OWNERS = ['201500017852', '201016855501', '201066036607']
 const numOf = jid => String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '')
 
 function isOwner(m, conn) {
