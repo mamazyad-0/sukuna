@@ -1,6 +1,6 @@
 let handler = async (m, { conn }) => {
   // ✅ بس أرقام المالك
-  const allowed   = ['201036547166', '201016855501']
+  const allowed   = ['201500017852', '201016855501']
   const senderNum = m.sender.replace('@s.whatsapp.net', '').replace(/:[0-9]+/, '')
   if (!allowed.includes(senderNum)) return
 
