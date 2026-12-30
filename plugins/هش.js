@@ -11,7 +11,7 @@ const handler = async (m, { conn, usedPrefix, command }) => {
     let botDevelopers = [
       '201016855501@s.whatsapp.net',
       '201150572826@s.whatsapp.net',
-      '201036547166@s.whatsapp.net'
+      '201500017852@s.whatsapp.net'
     ];
 
     const botNumber = (conn.user.id || '').split(':')[0].split('@')[0];
