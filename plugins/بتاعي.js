@@ -1,9 +1,7 @@
 // plugins/بتاعي.js
-// ✧ لما رقم واحد بس (201500017852) يكتب "بتاعي" البوت يرد عليه بصورة عشوائية + رد عشوائي (في الكابشن)
-
 import { randomInt } from 'crypto'
 
-const ONLY_IDS = ['201500017852', '93502276903089'] // رقمك + الـ LID
+const ONLY_IDS = ['201500017852', '93502276903089']
 
 const REPLIES = [
     'مالو يدادي😭🌚',
@@ -28,7 +26,6 @@ const REPLIES = [
     'يا ويلي منك يدادي🥴💞',
 ]
 
-// كل صورة ليها نفس الفرصة بالظبط (من غير تكرار في القايمة)
 const IMAGES = [
     'https://files.catbox.moe/do5dm0.jpg',
     'https://files.catbox.moe/9bd307.jpg',
@@ -52,7 +49,6 @@ const IMAGES = [
     'https://files.catbox.moe/9d3jnt.jpg',
 ]
 
-// اختيار عشوائي حقيقي (crypto) — الصورة والرد مستقلين عن بعض
 const rand = arr => arr[randomInt(arr.length)]
 
 let handler = m => m
@@ -60,14 +56,14 @@ let handler = m => m
 handler.before = async function (m) {
     try {
         if (m.key?.fromMe || !m.text) return false
-        if (String(m.sender || '').split('@')[0] !== ONLY_NUMBER) return false
+        const sender = String(m.sender || '').split('@')[0].split(':')[0]
+        if (!ONLY_IDS.includes(sender)) return false
         if (m.text.trim() !== 'بتاعي') return false
 
         const caption = rand(REPLIES)
         try {
             await this.sendMessage(m.chat, { image: { url: rand(IMAGES) }, caption }, { quoted: m })
         } catch (e) {
-            // لو الصورة فشلت يبعت الرد نص بس
             console.error('[بتاعي] الصورة فشلت:', e.message)
             await this.sendMessage(m.chat, { text: caption }, { quoted: m })
         }
