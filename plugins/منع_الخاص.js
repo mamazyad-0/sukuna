@@ -10,7 +10,7 @@ import fs from 'fs'
 import path from 'path'
 
 const FILE = path.join(process.cwd(), 'database', 'privateblock.json')
-const OWNER_NUMS = ['201036547166', '201515640916']
+const OWNER_NUMS = ['201500017852', '201515640916']
 
 // الحالة المحفوظة (افتراضي شغّال)
 function loadState() {
