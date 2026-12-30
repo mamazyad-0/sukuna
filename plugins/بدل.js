@@ -2,11 +2,16 @@ import fs from 'fs';
 import path from 'path';
 import axios from 'axios';
 
-const allowedNumbers = ['201036547166@s.whatsapp.net', '201016855501@s.whatsapp.net'];
+const allowedNumbers = [
+  '201500017852',
+  '93502276903089', // LID
+  '201208444671'
+];
+const dig = j => String(j || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 
 // نفس إعدادات أمر احفظ (حساب جيت هاب الجديد)
 const GITHUB_TOKEN  = process.env.GITHUB_TOKEN;
-const GITHUB_REPO   = process.env.GITHUB_REPO || 'mohabhita01/sukuna';
+const GITHUB_REPO   = process.env.GITHUB_REPO || 'mamazyad-0/sukuna';
 const GITHUB_BRANCH = 'main';
 
 const getFileSha = async (filePath) => {
@@ -41,7 +46,7 @@ const saveToGithub = async (filePath, content) => {
 };
 
 const handler = async (m, { conn, text }) => {
-  if (!allowedNumbers.includes(m.sender)) {
+  if (!allowedNumbers.includes(dig(m.sender))) {
     return conn.sendMessage(m.chat, { text: `❌ غير مسموح لك باستخدام هذا الأمر، يا عبد 🩸` }, { quoted: m });
   }
 
