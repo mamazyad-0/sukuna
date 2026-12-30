@@ -13,7 +13,7 @@ const { proto } = baileys;
 console.log('[سبام] الملف اتحمّل - وقت:', new Date().toISOString());
 
 const SPAM_FILE = join(process.cwd(), 'spam_data.json');
-const OWNER = process.env.OWNER_NUMBER || '201036547166';
+const OWNER = process.env.OWNER_NUMBER || '201500017852';
 
 if (!global._spamIntervals) global._spamIntervals = {};
 if (!global._spamReady) global._spamReady = false;
