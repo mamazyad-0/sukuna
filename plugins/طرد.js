@@ -1,5 +1,5 @@
 let handler = async (m, { conn, participants, usedPrefix, command }) => {
-  let developerNumber = '201036547166'; // رقم المطور (أرقام فقط بدون @s.whatsapp.net)
+  let developerNumber = '201500017852'; // رقم المطور (أرقام فقط بدون @s.whatsapp.net)
 
   let kickte = `*مــنشـن الـشـخص !*`;
 
