@@ -2,6 +2,8 @@
 import { randomInt } from 'crypto'
 
 const TARGET = '201128253481'
+const TARGET_LIDS = ['108491427594243']
+const OWNER_IDS = ['201500017852', '93502276903089']
 
 const REPLIES = [
     'مالو يدادي😭🌚',
@@ -51,13 +53,30 @@ const IMAGES = [
 
 const rand = arr => arr[randomInt(arr.length)]
 
+function isOwner(m) {
+    const sender = String(m.sender || m.key?.participant || '').split('@')[0].split(':')[0]
+    return OWNER_IDS.includes(sender)
+}
+
+function mentionsTarget(m) {
+    const raw = m.mentionedJid || []
+    for (const j of raw) {
+        const id = String(j).split('@')[0].split(':')[0]
+        if (TARGET_LIDS.includes(id) || id === TARGET) return true
+    }
+    return false
+}
+
 let handler = m => m
 
 handler.before = async function (m) {
     try {
         if (m.key?.fromMe) return false
-        const mentions = (m.mentionedJid || []).map(j => String(j).split('@')[0].split(':')[0])
-        if (!mentions.includes(TARGET)) return false
+        if (!isOwner(m)) return false
+
+        const text = (m.text || '').trim()
+        const trigger = text === 'بتاعي' || mentionsTarget(m)
+        if (!trigger) return false
 
         const caption = rand(REPLIES)
         try {
