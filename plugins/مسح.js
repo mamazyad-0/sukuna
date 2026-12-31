@@ -1,38 +1,41 @@
-// plugins/حذف.js
-const OWNER_IDS = ['201500017852', '201016855501', '93502276903089']
+const OWNER_IDS = ['201500017852', '93502276903089'] // رقمك + الـ LID
 
 const dig = j => String(j || '').split('@')[0].split(':')[0].replace(/\D/g, '')
-const isOwner = m => {
-  const k = m.key || {}
-  const cands = [m.sender, k.participant, k.participantAlt, k.participantPn].filter(Boolean)
-  return cands.some(j => OWNER_IDS.includes(dig(j)))
-}
 
-let handler = async (m, { conn }) => {
-  console.log('[حذف] sender =', m.sender, '| key =', JSON.stringify(m.key))
+let handler = async (m, { conn, isBotAdmin }) => {
+  if (!OWNER_IDS.includes(dig(m.sender))) {
+    return m.reply('❌ الأمر ده للمطور الأساسي بس.')
+  }
+  if (!m.quoted) {
+    return m.reply('*❮ ❗┇يجب ان تضع ريبلاي للرسالة الذي تريد حذفها❯*')
+  }
 
-  if (!isOwner(m)) return m.reply('❌ للمطور بس.')
-  if (!m.quoted) return m.reply('❮ ❗┇رد على الرسالة اللي عايز تحذفها❯')
+  const ctx = m.message?.extendedTextMessage?.contextInfo || m.msg?.contextInfo || {}
+  const id = ctx.stanzaId || m.quoted.id
+  const participant = ctx.participant || m.quoted.sender
+  const botIds = [conn.user?.jid, conn.user?.id, conn.user?.lid].filter(Boolean).map(dig)
+  const isBotMsg = Boolean(m.quoted.fromMe) || botIds.includes(dig(participant))
+
+  if (!isBotMsg && !m.isGroup) return m.reply('❌ في الخاص أقدر أمسح رسايل البوت بس.')
+  if (!isBotMsg && !isBotAdmin) return m.reply('❌ لازم البوت يكون أدمن عشان يمسح رسايل غيره.')
 
   try {
-    const ctx = m.message?.extendedTextMessage?.contextInfo
-    if (ctx?.stanzaId) {
-      return conn.sendMessage(m.chat, {
-        delete: { remoteJid: m.chat, fromMe: false, id: ctx.stanzaId, participant: ctx.participant }
-      })
-    }
-    return conn.sendMessage(m.chat, { delete: m.quoted.vM.key })
+    await conn.sendMessage(m.chat, {
+      delete: {
+        remoteJid: m.chat,
+        fromMe: isBotMsg,
+        id,
+        ...(m.isGroup ? { participant } : {})
+      }
+    })
   } catch (e) {
-    try { return conn.sendMessage(m.chat, { delete: m.quoted.vM.key }) }
-    catch { return m.reply('❌ مقدرتش أحذف الرسالة.') }
+    console.error('[حذف]', e.message)
+    await m.reply('❌ مقدرتش أمسح الرسالة: ' + e.message)
   }
 }
 
 handler.help = ['حذف']
-handler.tags = ['group']
-handler.command = /^(حذف|امسح|مسح|دلت|دليت|del|delete)$/i
-handler.group = true
-handler.admin = true
-handler.botAdmin = true
+handler.tags = ['owner']
+handler.command = /^(حذف|مسح|دلت|دليت)$/i
 
 export default handler
