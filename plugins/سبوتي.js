@@ -399,8 +399,18 @@ const handler = async (message, { conn, command, text }) => {
     }
 
     if (tracks.length === 0) {
+      // نعرض رد الموقع الحقيقي بدل «لا توجد نتائج» عشان نعرف السبب
+      const raw = typeof actionData === 'string' ? actionData : JSON.stringify(actionData ?? '');
+      console.log('[spotidown] /action status:', actionRes.status, '| token field:', csrfFieldName || 'none', '| response:', raw.slice(0, 1500));
+      const siteText = String(actionData?.message || actionData?.data || raw)
+        .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 300);
       return send(conn, message, sukunaStyle('❌ 𝑵 𝑶 𝑻  𝑭 𝑶 𝑼 𝑵 𝑫', [
-        'لم يتم العثور على نتائج'
+        'لم يتم العثور على نتائج',
+        `رد الموقع (${actionRes.status}) : ${siteText || 'فاضي'}`
       ]));
     }
 
