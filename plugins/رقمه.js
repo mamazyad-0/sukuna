@@ -2,6 +2,8 @@
 
 import fs from 'fs'
 
+const OWNER_IDS = ['201500017852', '93502276903089'] // رقم المطور + الـ LID
+
 const MAP_FILE = './data/lid-map.json'
 let MAP = {}
 try { MAP = JSON.parse(fs.readFileSync(MAP_FILE, 'utf8')) } catch {}
@@ -86,6 +88,8 @@ async function resolveIds(conn, m, target) {
 }
 
 let handler = async (m, { conn, args }) => {
+  if (!OWNER_IDS.includes(digits(m.sender))) return m.reply('❌ الأمر ده للمطور بس.')
+
   const target = m.quoted?.sender || m.mentionedJid?.[0] || m.sender
   if (!target) return m.reply('↩️ رد على رسالة الشخص أو منشنه، واكتب .رقمه')
 
@@ -119,7 +123,7 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.help = ['رقمه']
-handler.tags = ['tools']
+handler.tags = ['owner']
 handler.command = /^(رقمه|رقمو|رقم_الشخص|jid)$/i
 
 export default handler
