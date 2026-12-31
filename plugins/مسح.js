@@ -1,19 +1,23 @@
 // plugins/حذف.js
-const OWNER_IDS = ['201500017852', '108491427594243']
+// .حذف — للمطور بس، يحذف أي رسالة بالرد عليها
+
+const OWNER_IDS = [
+  '201500017852',
+  '201016855501',
+  '93502276903089', // LID بتاعك (الصحيح)
+]
 
 const dig = j => String(j || '').split('@')[0].split(':')[0].replace(/\D/g, '')
 const isOwner = m => {
   const k = m.key || {}
-  const cands = [m.sender, k.participant, k.participantAlt, k.participantPn]
+  const cands = [m.sender, k.participant, k.participantAlt, k.participantPn].filter(Boolean)
   return cands.some(j => OWNER_IDS.includes(dig(j)))
 }
 
-let handler = async (m, { conn, usedPrefix, command }) => {
+let handler = async (m, { conn }) => {
   if (!isOwner(m)) return m.reply('❌ للمطور بس.')
 
-  if (!m.quoted) {
-    return m.reply('❮ ❗┇رد على الرسالة اللي عايز تحذفها❯')
-  }
+  if (!m.quoted) return m.reply('❮ ❗┇رد على الرسالة اللي عايز تحذفها❯')
 
   try {
     const ctx = m.message?.extendedTextMessage?.contextInfo
