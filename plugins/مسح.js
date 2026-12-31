@@ -1,12 +1,5 @@
 // plugins/حذف.js
-// .حذف — رد على أي رسالة عشان البوت يحذفها (للمطور فقط)
-
-const OWNER_IDS = [
-  '201500017852',
-  '201016855501',
-  '93502276903089',
-  '108491427594243', // الـ LID بتاعك
-]
+const OWNER_IDS = ['201500017852', '108491427594243']
 
 const dig = j => String(j || '').split('@')[0].split(':')[0].replace(/\D/g, '')
 const isOwner = m => {
@@ -16,10 +9,10 @@ const isOwner = m => {
 }
 
 let handler = async (m, { conn, usedPrefix, command }) => {
-  if (!isOwner(m)) return m.reply('❌ الأمر ده للمطور بس.')
+  if (!isOwner(m)) return m.reply('❌ للمطور بس.')
 
   if (!m.quoted) {
-    return m.reply('*❮ ❗┇يجب ان تضع ريبلاي للرسالة الذي تريد حذفها❯*')
+    return m.reply('❮ ❗┇رد على الرسالة اللي عايز تحذفها❯')
   }
 
   try {
@@ -38,7 +31,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
   } catch (e) {
     try {
       return conn.sendMessage(m.chat, { delete: m.quoted.vM.key })
-    } catch (err) {
+    } catch {
       return m.reply('❌ مقدرتش أحذف الرسالة.')
     }
   }
